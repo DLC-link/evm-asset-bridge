@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "deploymentName": "CBNB",
+  "deploymentName": "BBNB",
   "role": "implementation",
   "chainId": 56,
   "address": "0x183B9eFa4a71a20E3DDbafB1540a1111D4723199",

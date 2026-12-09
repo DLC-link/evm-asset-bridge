@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "deploymentName": "CBNB",
+  "deploymentName": "BBNB",
   "role": "proxyAdmin",
   "chainId": 56,
   "address": "0x222Ec14Af2Ed237a6d3a249f0AC358280B8F3D91",
