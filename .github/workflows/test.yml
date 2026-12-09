@@ -21,7 +21,10 @@ jobs:
           submodules: recursive
 
       - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          # This version matches the image in infra/docker/Dockerfile.
+          version: v1.8.1
 
       - name: Show Forge version
         run: forge --version
@@ -48,7 +51,10 @@ jobs:
           submodules: recursive
 
       - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          # This version matches the image in infra/docker/Dockerfile.
+          version: v1.8.1
 
       - name: Build
         run: forge build
