@@ -163,16 +163,14 @@ contract DecimalsTest is BridgeTestBase {
 
     function test_initialize_assetDecimalsAboveMax_reverts() public {
         DecimalsERC20 token = new DecimalsERC20(19);
-        vm.expectRevert(BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
-        _deployBridge(address(token), CANTON_DECIMALS);
+        _expectDeployRevert(address(token), CANTON_DECIMALS, BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
     }
 
     /// The bridge targets Canton, so it rejects a precision the CIP-56 token
     /// standard cannot express. A typo such as 100 for 10 fails loudly here.
     function testFuzz_initialize_targetDecimalsAboveMax_reverts(uint8 targetDecimals_) public {
         targetDecimals_ = uint8(bound(targetDecimals_, uint256(ethBridge.MAX_TARGET_DECIMALS()) + 1, type(uint8).max));
-        vm.expectRevert(BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
-        _deployBridge(address(0), targetDecimals_);
+        _expectDeployRevert(address(0), targetDecimals_, BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
     }
 
     function test_initialize_targetDecimalsAtMax_succeeds() public {
@@ -190,30 +188,26 @@ contract DecimalsTest is BridgeTestBase {
 
     function test_initialize_tokenWithoutDecimalsFunction_reverts() public {
         NoDecimalsToken token = new NoDecimalsToken();
-        vm.expectRevert(Errors.FailedCall.selector);
-        _deployBridge(address(token), CANTON_DECIMALS);
+        _expectDeployRevert(address(token), CANTON_DECIMALS, Errors.FailedCall.selector);
     }
 
     /// The named error proves `initialize` really calls `decimals()` on the
     /// asset. The generic failure above cannot prove that on its own.
     function test_initialize_tokenWhoseDecimalsReverts_propagatesTheNamedError() public {
         RevertingDecimalsERC20 token = new RevertingDecimalsERC20();
-        vm.expectRevert(RevertingDecimalsERC20.DecimalsUnavailable.selector);
-        _deployBridge(address(token), CANTON_DECIMALS);
+        _expectDeployRevert(address(token), CANTON_DECIMALS, RevertingDecimalsERC20.DecimalsUnavailable.selector);
     }
 
     /// Zero is the only value the target rejects. No chain expresses whole units
     /// only. A `TARGET_DECIMALS` of 0 reaches `initialize` directly, and
     /// `BridgeDeploy.run` refuses any value above 255.
     function test_initialize_targetDecimalsZero_reverts() public {
-        vm.expectRevert(BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
-        _deployBridge(address(0), 0);
+        _expectDeployRevert(address(0), 0, BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
     }
 
     function test_initialize_zeroDecimalToken_reverts() public {
         DecimalsERC20 token = new DecimalsERC20(0);
-        vm.expectRevert(BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
-        _deployBridge(address(token), CANTON_DECIMALS);
+        _expectDeployRevert(address(token), CANTON_DECIMALS, BitSafeEvmAssetBridge.DecimalsOutOfRange.selector);
     }
 
     function test_initialize_bothDecimalsAtMinimum_succeeds() public {
@@ -225,12 +219,12 @@ contract DecimalsTest is BridgeTestBase {
     }
 
     function test_initialize_depositBandHoldsNoValidAmount_reverts() public {
-        vm.expectRevert(BitSafeEvmAssetBridge.InvalidLimits.selector);
-        _deployBridgeWith(
+        _expectDeployRevertWith(
             address(0),
             CANTON_DECIMALS,
             BitSafeEvmAssetBridge.Limits(1, ETH_UNIT - 1),
-            BitSafeEvmAssetBridge.Limits(0, type(uint256).max)
+            BitSafeEvmAssetBridge.Limits(0, type(uint256).max),
+            BitSafeEvmAssetBridge.InvalidLimits.selector
         );
     }
 
