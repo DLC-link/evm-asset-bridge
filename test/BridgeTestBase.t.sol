@@ -78,7 +78,45 @@ contract BridgeTestBase is Test {
         BitSafeEvmAssetBridge.Limits memory withdrawLimits_
     ) internal returns (BitSafeEvmAssetBridge) {
         implementation = new BitSafeEvmAssetBridge();
-        bytes memory initData = abi.encodeCall(
+        bytes memory initData = _initData(asset, targetDecimals_, depositLimits_, withdrawLimits_);
+        TransparentUpgradeableProxy proxy =
+            new TransparentUpgradeableProxy(address(implementation), proxyOwner, initData);
+        return BitSafeEvmAssetBridge(payable(address(proxy)));
+    }
+
+    function _expectDeployRevert(address asset, uint8 targetDecimals_, bytes4 selector) internal {
+        _expectDeployRevertWith(
+            asset,
+            targetDecimals_,
+            BitSafeEvmAssetBridge.Limits({minAmount: 0, maxAmount: type(uint256).max}),
+            BitSafeEvmAssetBridge.Limits({minAmount: 0, maxAmount: type(uint256).max}),
+            selector
+        );
+    }
+
+    /// `vm.expectRevert` applies to the next creation. The implementation
+    /// creation succeeds, so the expectation stands directly before the proxy
+    /// creation, which runs `initialize`.
+    function _expectDeployRevertWith(
+        address asset,
+        uint8 targetDecimals_,
+        BitSafeEvmAssetBridge.Limits memory depositLimits_,
+        BitSafeEvmAssetBridge.Limits memory withdrawLimits_,
+        bytes4 selector
+    ) internal {
+        BitSafeEvmAssetBridge impl = new BitSafeEvmAssetBridge();
+        bytes memory initData = _initData(asset, targetDecimals_, depositLimits_, withdrawLimits_);
+        vm.expectRevert(selector);
+        new TransparentUpgradeableProxy(address(impl), proxyOwner, initData);
+    }
+
+    function _initData(
+        address asset,
+        uint8 targetDecimals_,
+        BitSafeEvmAssetBridge.Limits memory depositLimits_,
+        BitSafeEvmAssetBridge.Limits memory withdrawLimits_
+    ) internal view returns (bytes memory) {
+        return abi.encodeCall(
             BitSafeEvmAssetBridge.initialize,
             (
                 asset,
@@ -92,9 +130,6 @@ contract BridgeTestBase is Test {
                 withdrawLimits_
             )
         );
-        TransparentUpgradeableProxy proxy =
-            new TransparentUpgradeableProxy(address(implementation), proxyOwner, initData);
-        return BitSafeEvmAssetBridge(payable(address(proxy)));
     }
 
     function _sign(uint256 pk, bytes32 digest) internal pure returns (bytes memory) {
