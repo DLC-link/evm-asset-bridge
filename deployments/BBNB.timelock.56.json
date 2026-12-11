@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "deploymentName": "CBNB",
+  "deploymentName": "BBNB",
   "role": "timelock",
   "chainId": 56,
   "address": "0xB8ce88502eFa35bA27757f3cAad931a684f5F54c",
